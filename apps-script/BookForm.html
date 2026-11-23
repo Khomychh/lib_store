@@ -205,7 +205,16 @@ let preorderWas = ''; // «Передзамовлення» книги в таб
 // Виклик серверної функції як Promise
 function call(fn, ...args) {
   return new Promise((resolve, reject) => {
-    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(err => {
+      // інколи приходить не Error або Error з порожнім текстом — тоді у статусі було б «Не вийшло:» і все
+      console.error(fn, err);
+      if (err instanceof Error && err.message) return reject(err);
+      let text = err && (err.message || err.name);
+      if (!text) try { text = typeof err === 'string' ? err : JSON.stringify(err); } catch (e) { text = String(err); }
+      reject(new Error(text && text !== '{}' && text !== 'null'
+        ? `${fn}: ${text}`
+        : `${fn}: збій без пояснення (зв'язок з Google обірвався?) — спробуйте ще раз`));
+    })[fn](...args);
   });
 }
 
