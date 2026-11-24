@@ -204,16 +204,23 @@ let preorderWas = ''; // «Передзамовлення» книги в таб
 
 // Виклик серверної функції як Promise
 function call(fn, ...args) {
+  const started = Date.now();
+  const kb = Math.round(args.reduce((n, a) => n + (typeof a === 'string' ? a.length : 0), 0) / 1024);
+  const secs = () => ((Date.now() - started) / 1000).toFixed(1);
   return new Promise((resolve, reject) => {
-    google.script.run.withSuccessHandler(resolve).withFailureHandler(err => {
+    google.script.run.withSuccessHandler(res => {
+      console.log(`${fn}: ${secs()} с${kb ? `, ${kb} КБ` : ''}`);
+      resolve(res);
+    }).withFailureHandler(err => {
+      console.error(`${fn}: збій через ${secs()} с${kb ? `, ${kb} КБ` : ''}`, err);
+      // помилки сервера (наші throw) показуємо як є
+      if (err instanceof Error && err.message && !/^NetworkError/.test(err.message)) return reject(err);
       // інколи приходить не Error або Error з порожнім текстом — тоді у статусі було б «Не вийшло:» і все
-      console.error(fn, err);
-      if (err instanceof Error && err.message) return reject(err);
       let text = err && (err.message || err.name);
       if (!text) try { text = typeof err === 'string' ? err : JSON.stringify(err); } catch (e) { text = String(err); }
-      reject(new Error(text && text !== '{}' && text !== 'null'
-        ? `${fn}: ${text}`
-        : `${fn}: збій без пояснення (зв'язок з Google обірвався?) — спробуйте ще раз`));
+      if (!text || text === '{}' || text === 'null') text = "збій без пояснення (зв'язок з Google обірвався?)";
+      // для збоїв зв'язку час і розмір запиту — головна підказка, чому так сталося
+      reject(new Error(`${fn} (через ${secs()} с${kb ? `, ${kb} КБ` : ''}): ${text}`));
     })[fn](...args);
   });
 }
