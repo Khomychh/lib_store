@@ -58,9 +58,8 @@ const DELIVERY = {
   np_courier: { label: 'Нова пошта, кур’єр', required: ['city', 'street', 'house'] },
   ukrposhta: { label: 'Укрпошта', required: ['city', 'zip'] },
   meest: { label: 'Meest Пошта', required: ['city', 'branch'] },
-  pickup: { label: 'Самовивіз', required: [] },
 };
-const PAYMENTS = { cod: 'Післяплата', prepay: 'Передоплата на картку' };
+const PAYMENTS = { cod: 'Післяплата', prepay: 'Передоплата на рахунок IBAN' };
 
 const STATUSES = [
   ['Нове', '#fff2cc'],

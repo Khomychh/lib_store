@@ -12,7 +12,6 @@ const METHODS = {
   ukrposhta:  { fields: ['city', 'zip'] },
   // довідника відділень Meest з документованим API немає — номер вписують самі (є посилання на карту Meest)
   meest:      { fields: ['city', 'branch'] },
-  pickup:     { fields: [] },
 };
 const method = () => F.method.value;
 
@@ -161,14 +160,12 @@ function updateDelivery() {
   if (m.wh) $('whLabel').textContent = m.wh + ' *';
   F.city.placeholder = m.np && npOnline ? 'Почніть вводити назву' : 'Назва населеного пункту';
 
-  const pickup = method() === 'pickup';
-  $('codSub').textContent = pickup ? 'готівкою або переказом' : 'готівкою при отриманні';
   const prepay = F.payment.value === 'prepay';
   $('payNote').textContent = prepay
     ? 'Після підтвердження замовлення надішлемо реквізити для оплати.'
-    : pickup ? '' : 'Перевізник бере комісію за грошовий переказ за своїми тарифами.';
+    : 'Перевізник бере комісію за грошовий переказ за своїми тарифами.';
   // попередження про комісію — помітніше за звичайну підказку
-  $('payNote').classList.toggle('note-fee', !prepay && !pickup);
+  $('payNote').classList.toggle('note-fee', !prepay);
 }
 
 // Спосіб доставки складається з двох виборів: перевізник і (для Нової пошти) як отримати.

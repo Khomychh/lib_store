@@ -444,7 +444,6 @@ function chatFromContacts(html, body) {
 }
 const contactsPage = textPages.find(p => p.slug === 'kontakty');
 if (contactsPage) template = chatFromContacts(template, contactsPage.body);
-
 // ---------- збирання ----------
 const catalog = await fetchCatalog();
 // catalog.json — той самий каталог, що віддає Apps Script, але з GitHub за долі секунди: новий відвідувач
@@ -546,6 +545,9 @@ for (const name of readdirSync(ROOT)) {
 }
 writeFileSync(join(OUT, 'catalog.json'), catalogJson);
 
+// телефон і пошта магазину для Google — перші tel: і mailto: зі сторінки «Контакти» (як і в чаті)
+const contactHref = re => contactsPage && [...contactsPage.body.matchAll(/<a href="([^"]+)"/g)]
+  .map(m => m[1]).find(h => re.test(h));
 const store = {
   '@context': 'https://schema.org',
   '@type': 'OnlineStore',
@@ -554,6 +556,10 @@ const store = {
   logo: SITE + '/apple-touch-icon.png',
   image: SITE + '/og-image.jpg',
   description: DESCRIPTION,
+  telephone: contactHref(/^tel:\+?\d/i)?.replace(/^tel:/i, ''),
+  email: contactHref(/^mailto:[^@\s]+@/i)?.replace(/^mailto:/i, '').replace(/\?.*/, ''),
+  // магазин лише в інтернеті, тож адреса — місце реєстрації ФОП, як на сторінках «Контакти» і «Про нас» і в Merchant Center
+  address: { '@type': 'PostalAddress', addressLocality: 'Щирець', addressRegion: 'Львівська обл.', addressCountry: 'UA' },
   areaServed: 'UA',
   currenciesAccepted: 'UAH',
   hasMerchantReturnPolicy: RETURN_POLICY,
