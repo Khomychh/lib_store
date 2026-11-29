@@ -253,6 +253,8 @@ function bookData(b) {
     image: b.photos?.length ? b.photos.map(id => photoUrl(id, 1200)) : undefined,
     author: b.author ? { '@type': 'Person', name: b.author } : undefined,
     publisher: b.publisher ? { '@type': 'Organization', name: b.publisher } : undefined,
+    // бренд книги для Google — видавництво, як і g:brand у products.xml
+    brand: b.publisher ? { '@type': 'Brand', name: b.publisher.slice(0, 70) } : undefined,
     inLanguage: b.language || undefined,
     numberOfPages: Number(b.pages) || undefined,
     datePublished: /^\d{4}$/.test(b.year) ? b.year : undefined,
