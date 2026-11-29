@@ -41,13 +41,18 @@ const pick = (text, re, what) => {
   return m[1].trim();
 };
 
-// версія кожного стилю й скрипта — перші символи хешу вмісту: змінився файл — змінилась адреса
+// версія файлу — перші символи хешу вмісту: змінився файл — змінилась адреса
+const version = file => createHash('sha256').update(readFileSync(join(ROOT, file))).digest('hex').slice(0, 10);
+// версія кожного стилю й скрипта
 const versioned = html => html.replace(/(href|src)="((?:styles\.css)|(?:js\/[\w-]+\.js))"/g, (all, attr, file) =>
-  `${attr}="${file}?v=${createHash('sha256').update(readFileSync(join(ROOT, file))).digest('hex').slice(0, 10)}"`);
+  `${attr}="${file}?v=${version(file)}"`);
 
 // let: контакти в чаті збирач замінює тими, що на сторінці «Контакти» (див. chatFromContacts)
 let template = versioned(read('index.html'));
 const SITE = 'https://' + read('CNAME').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+// картинка прев'ю з версією: Telegram, Viber і Facebook кешують картинку за адресою, і без версії
+// після перегенерації og-image.jpg місяцями показували б стару
+const OG_IMAGE = `${SITE}/og-image.jpg?v=${version('og-image.jpg')}`;
 // лише справжній тег на початку рядка, а не згадки в коментарях
 // назва в <h1> — посилання на головну: клік по ній заново відкриває сайт
 const BRAND = /^(\s*)<h1 class="brand"><a href="\/">(.*?)<\/a><\/h1>/m;
@@ -104,7 +109,7 @@ function seo({ url, title, description, image, imageAlt, data, noindex }) {
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
-    `<meta property="og:image" content="${esc(image || SITE + '/og-image.jpg')}">`,
+    `<meta property="og:image" content="${esc(image || OG_IMAGE)}">`,
     ...own,
     `<meta property="og:image:alt" content="${esc(imageAlt || NAME)}">`,
     '<meta property="og:locale" content="uk_UA">',
